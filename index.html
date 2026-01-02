@@ -2,112 +2,104 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>DocuMint</title>
+<title>DocuMint GPT Test</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-<!-- PDF + OCR -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
 :root{
-  --bg:#0b1220;
-  --panel:#0f172a;
-  --card:#020617;
+  --bg:#0b0f19;
+  --panel:#111827;
+  --user:#1f2937;
+  --ai:#020617;
   --border:#1e293b;
   --text:#e5e7eb;
-  --muted:#94a3b8;
-  --primary:#3b82f6;
-  --accent:#22c55e;
+  --muted:#9ca3af;
+  --accent:#3b82f6;
 }
 
-*{box-sizing:border-box}
 body{
   margin:0;
-  font-family:system-ui,-apple-system,BlinkMacSystemFont;
+  font-family:system-ui,-apple-system;
   background:var(--bg);
   color:var(--text);
 }
 
 .container{
-  max-width:780px;
+  max-width:900px;
   margin:auto;
-  padding:16px;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
 }
 
 .header{
-  margin-bottom:16px;
+  padding:14px;
+  border-bottom:1px solid var(--border);
+  background:var(--panel);
 }
+
 .header h1{
   margin:0;
-  font-size:20px;
+  font-size:18px;
 }
-.header p{
-  margin:4px 0 0;
-  font-size:13px;
-  color:var(--muted);
-}
-
-.card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:14px;
-  margin-bottom:14px;
-}
-
-textarea{
-  width:100%;
-  min-height:120px;
-  background:var(--card);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:12px;
-  resize:vertical;
-  font-size:14px;
-}
-
-.actions{
-  display:flex;
-  gap:10px;
-  margin-top:10px;
-}
-
-button{
-  flex:1;
-  padding:12px;
-  border-radius:12px;
-  border:none;
-  font-size:14px;
-  cursor:pointer;
-}
-
-.primary{background:var(--primary);color:#fff}
-.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
 
 .chat{
+  flex:1;
+  overflow-y:auto;
+  padding:16px;
   display:flex;
   flex-direction:column;
-  gap:10px;
+  gap:12px;
 }
 
 .msg{
-  padding:10px 12px;
+  padding:12px 14px;
   border-radius:12px;
-  max-width:90%;
-  font-size:14px;
+  max-width:85%;
+  white-space:pre-wrap;
   line-height:1.5;
+  font-size:14px;
 }
 
-.user{background:#1e293b;align-self:flex-end}
-.ai{background:#020617;border:1px solid var(--border)}
+.user{
+  background:var(--user);
+  align-self:flex-end;
+}
 
-.status{
-  font-size:12px;
-  color:var(--muted);
-  margin-top:6px;
+.ai{
+  background:var(--ai);
+  border:1px solid var(--border);
+  align-self:flex-start;
+}
+
+.input{
+  display:flex;
+  gap:10px;
+  padding:14px;
+  border-top:1px solid var(--border);
+  background:var(--panel);
+}
+
+textarea{
+  flex:1;
+  resize:none;
+  height:48px;
+  background:var(--ai);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:10px;
+  font-size:14px;
+}
+
+button{
+  padding:0 18px;
+  border:none;
+  border-radius:10px;
+  background:var(--accent);
+  color:white;
+  font-size:14px;
+  cursor:pointer;
 }
 </style>
 </head>
@@ -116,30 +108,19 @@ button{
 <div class="container">
 
 <div class="header">
-<h1>DocuMint</h1>
-<p>AI document analysis & chat inside Telegram</p>
+<h1>DocuMint – Core Adapter Test</h1>
 </div>
 
-<div class="card">
-<textarea id="input" placeholder="Paste text or upload a document…"></textarea>
+<div id="chat" class="chat"></div>
 
-<div class="actions">
-<input type="file" id="file" hidden onchange="handleFile(this.files[0])">
-<button class="secondary" onclick="file.click()">Upload</button>
-<button class="primary" onclick="send()">Analyze / Chat</button>
+<div class="input">
+<textarea id="input" placeholder="Ask anything or paste document text…"></textarea>
+<button onclick="send()">Send</button>
 </div>
-
-<div id="status" class="status"></div>
-</div>
-
-<div class="card chat" id="chat"></div>
 
 </div>
 
 <script>
-const tg = window.Telegram.WebApp;
-tg.ready(); tg.expand();
-
 const API="https://himu1780-documint.hf.space/predict";
 let memory=[];
 
@@ -148,54 +129,33 @@ function addMsg(text,type){
   div.className="msg "+type;
   div.innerText=text;
   document.getElementById("chat").appendChild(div);
+  div.scrollIntoView();
 }
-
-function setStatus(t){document.getElementById("status").innerText=t}
 
 function send(){
   const text=document.getElementById("input").value.trim();
-  if(!text) return setStatus("Enter text or upload a document.");
+  if(!text) return;
 
+  document.getElementById("input").value="";
   addMsg(text,"user");
+
   memory.push("User: "+text);
-  setStatus("Analyzing…");
 
   fetch(API,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({prompt:memory.join("\n")})
+    body:JSON.stringify({
+      prompt: memory.join("\n")
+    })
   })
   .then(r=>r.json())
   .then(d=>{
     addMsg(d.response,"ai");
     memory.push("AI: "+d.response);
-    setStatus("Done");
   })
-  .catch(()=>setStatus("Error"));
-}
-
-async function handleFile(file){
-  setStatus("Reading document…");
-  if(file.type==="application/pdf"){
-    const pdf=await pdfjsLib.getDocument(await file.arrayBuffer()).promise;
-    let text="";
-    for(let i=1;i<=pdf.numPages;i++){
-      const page=await pdf.getPage(i);
-      const content=await page.getTextContent();
-      text+=content.items.map(it=>it.str).join(" ")+"\n";
-    }
-    document.getElementById("input").value=text;
-    setStatus("PDF converted to text.");
-  }
-  else if(file.type.startsWith("image/")){
-    const res=await Tesseract.recognize(file,"eng");
-    document.getElementById("input").value=res.data.text;
-    setStatus("Image converted to text.");
-  }
-  else{
-    document.getElementById("input").value=await file.text();
-    setStatus("Text file loaded.");
-  }
+  .catch(()=>{
+    addMsg("Error contacting model.","ai");
+  });
 }
 </script>
 </body>
