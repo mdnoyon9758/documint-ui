@@ -1,189 +1,202 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>DocuMint</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<title>DocuMint</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-  <!-- Telegram Mini App SDK -->
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- PDF + OCR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #111827;
-      --text: #e5e7eb;
-      --muted: #9ca3af;
-      --primary: #3b82f6;
-      --border: #1f2937;
-      --success: #22c55e;
-    }
+<style>
+:root{
+  --bg:#0b1220;
+  --panel:#0f172a;
+  --card:#020617;
+  --border:#1e293b;
+  --text:#e5e7eb;
+  --muted:#94a3b8;
+  --primary:#3b82f6;
+  --accent:#22c55e;
+}
 
-    * { box-sizing: border-box; }
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont;
+  background:var(--bg);
+  color:var(--text);
+}
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
+.container{
+  max-width:780px;
+  margin:auto;
+  padding:16px;
+}
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+.header{
+  margin-bottom:16px;
+}
+.header h1{
+  margin:0;
+  font-size:20px;
+}
+.header p{
+  margin:4px 0 0;
+  font-size:13px;
+  color:var(--muted);
+}
 
-    .header {
-      margin-bottom: 16px;
-    }
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+}
 
-    .title {
-      font-size: 20px;
-      font-weight: 600;
-    }
+textarea{
+  width:100%;
+  min-height:120px;
+  background:var(--card);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px;
+  resize:vertical;
+  font-size:14px;
+}
 
-    .subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+.actions{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
+button{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  font-size:14px;
+  cursor:pointer;
+}
 
-    textarea {
-      width: 100%;
-      min-height: 140px;
-      background: #020617;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      resize: vertical;
-      font-size: 14px;
-    }
+.primary{background:var(--primary);color:#fff}
+.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
 
-    textarea::placeholder {
-      color: var(--muted);
-    }
+.chat{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
 
-    .actions {
-      display: flex;
-      gap: 12px;
-      margin-top: 12px;
-    }
+.msg{
+  padding:10px 12px;
+  border-radius:12px;
+  max-width:90%;
+  font-size:14px;
+  line-height:1.5;
+}
 
-    button {
-      flex: 1;
-      padding: 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-    }
+.user{background:#1e293b;align-self:flex-end}
+.ai{background:#020617;border:1px solid var(--border)}
 
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-    }
-
-    .btn-secondary {
-      background: #020617;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .status {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .result {
-      white-space: pre-wrap;
-      line-height: 1.5;
-      font-size: 14px;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      color: var(--success);
-      margin-bottom: 8px;
-    }
-  </style>
+.status{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:6px;
+}
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <div class="header">
-      <div class="title">DocuMint</div>
-      <div class="subtitle">AI document analysis inside Telegram</div>
-    </div>
+<div class="container">
 
-    <div class="card">
-      <textarea id="input" placeholder="Paste invoice, receipt, contract, or any document text here…"></textarea>
+<div class="header">
+<h1>DocuMint</h1>
+<p>AI document analysis & chat inside Telegram</p>
+</div>
 
-      <div class="actions">
-        <button class="btn-primary" onclick="analyze()">Analyze</button>
-        <button class="btn-secondary" onclick="clearAll()">Clear</button>
-      </div>
+<div class="card">
+<textarea id="input" placeholder="Paste text or upload a document…"></textarea>
 
-      <div id="status" class="status"></div>
-    </div>
+<div class="actions">
+<input type="file" id="file" hidden onchange="handleFile(this.files[0])">
+<button class="secondary" onclick="file.click()">Upload</button>
+<button class="primary" onclick="send()">Analyze / Chat</button>
+</div>
 
-    <div class="card">
-      <div class="badge">Result</div>
-      <div id="output" class="result">No analysis yet.</div>
-    </div>
-  </div>
+<div id="status" class="status"></div>
+</div>
 
-  <script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
+<div class="card chat" id="chat"></div>
 
-    const API = "https://himu1780-documint.hf.space/predict";
+</div>
 
-    function analyze() {
-      const text = document.getElementById("input").value.trim();
-      if (!text) {
-        setStatus("Please enter document text.");
-        return;
-      }
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
 
-      setStatus("Analyzing document…");
+const API="https://himu1780-documint.hf.space/predict";
+let memory=[];
 
-      fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: text })
-      })
-      .then(r => r.json())
-      .then(d => {
-        document.getElementById("output").innerText = d.response || "No response.";
-        setStatus("Done.");
-      })
-      .catch(() => {
-        setStatus("Error. Please try again.");
-      });
+function addMsg(text,type){
+  const div=document.createElement("div");
+  div.className="msg "+type;
+  div.innerText=text;
+  document.getElementById("chat").appendChild(div);
+}
+
+function setStatus(t){document.getElementById("status").innerText=t}
+
+function send(){
+  const text=document.getElementById("input").value.trim();
+  if(!text) return setStatus("Enter text or upload a document.");
+
+  addMsg(text,"user");
+  memory.push("User: "+text);
+  setStatus("Analyzing…");
+
+  fetch(API,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:memory.join("\n")})
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    addMsg(d.response,"ai");
+    memory.push("AI: "+d.response);
+    setStatus("Done");
+  })
+  .catch(()=>setStatus("Error"));
+}
+
+async function handleFile(file){
+  setStatus("Reading document…");
+  if(file.type==="application/pdf"){
+    const pdf=await pdfjsLib.getDocument(await file.arrayBuffer()).promise;
+    let text="";
+    for(let i=1;i<=pdf.numPages;i++){
+      const page=await pdf.getPage(i);
+      const content=await page.getTextContent();
+      text+=content.items.map(it=>it.str).join(" ")+"\n";
     }
-
-    function clearAll() {
-      document.getElementById("input").value = "";
-      document.getElementById("output").innerText = "No analysis yet.";
-      setStatus("");
-    }
-
-    function setStatus(msg) {
-      document.getElementById("status").innerText = msg;
-    }
-  </script>
+    document.getElementById("input").value=text;
+    setStatus("PDF converted to text.");
+  }
+  else if(file.type.startsWith("image/")){
+    const res=await Tesseract.recognize(file,"eng");
+    document.getElementById("input").value=res.data.text;
+    setStatus("Image converted to text.");
+  }
+  else{
+    document.getElementById("input").value=await file.text();
+    setStatus("Text file loaded.");
+  }
+}
+</script>
 </body>
 </html>
